@@ -618,6 +618,11 @@ const handlers = {
     return { ok: true };
   },
 
+  async openGuide() {
+    await chrome.tabs.create({ url: chrome.runtime.getURL('welcome.html') });
+    return { ok: true };
+  },
+
   /* The strip asks on its own schedule. Without this it only ever showed whatever the last
      alarm left behind, so a missed or failed refresh went unnoticed for as long as the tab
      stayed open — the numbers simply stopped moving. */
@@ -654,5 +659,12 @@ async function wake() {
   await runRefresh();
 }
 
-chrome.runtime.onInstalled.addListener(wake);
+/* Opened once, on a first install only — never on an update, where it would be an
+   interruption rather than an introduction. */
+chrome.runtime.onInstalled.addListener(async (details) => {
+  if (details && details.reason === 'install') {
+    await chrome.tabs.create({ url: chrome.runtime.getURL('welcome.html') }).catch(() => {});
+  }
+  await wake();
+});
 chrome.runtime.onStartup.addListener(wake);

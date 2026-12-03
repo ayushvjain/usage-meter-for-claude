@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Usage Meter for Claude</title>
+    <link rel="stylesheet" href="options.css" />
+    <link rel="stylesheet" href="welcome.css" />
+  </head>
+  <body>
+    <main class="guide">
+      <header class="guide-head">
+        <img src="icons/icon-128.png" alt="" width="56" height="56" />
+        <div>
+          <h1>Usage Meter for Claude</h1>
+          <p class="sub">What everything means, in one screen. You can reopen this from Settings → About.</p>
+        </div>
+      </header>
+
+      <section class="guide-card">
+        <h2>The popup</h2>
+        <p>Click the toolbar icon for your session and weekly limits, how much is left of each, and when they reset.</p>
+        <dl>
+          <dt>The big number</dt>
+          <dd>Your 5-hour session — the one people run out of. Bars turn amber past 60% and red past 85%.</dd>
+
+          <dt>The hairline across a bar</dt>
+          <dd>Where you would be if you spread the window evenly. Fill short of it means slower than even, past it means faster. <strong>Neither is wrong</strong> — unused allowance is lost at the reset, so a deliberate sprint is a fine way to use it. Hover the mark for how far ahead or behind you are and how much room an hour you have left.</dd>
+
+          <dt>Hovering a bar</dt>
+          <dd>The pace: <em>"Averaging 10% an hour this session — about 2h to 100% at that pace."</em> Useful before starting something long, to see whether the limit will stop it first.</dd>
+
+          <dt>Peak hours</dt>
+          <dd>Weekdays 13:00–19:00 UTC, shown in your time.</dd>
+        </dl>
+      </section>
+
+      <section class="guide-card">
+        <h2>On claude.ai itself</h2>
+        <p>So you never have to open anything to see where you stand.</p>
+        <dl>
+          <dt>The strip above the chat box</dt>
+          <dd>The same readings, in the page. Its <strong>gear</strong> chooses what it shows; the <strong>×</strong> hides it until the page reloads.</dd>
+
+          <dt>Chat ~12k tokens</dt>
+          <dd>Roughly how much text the open conversation holds, split into what you sent and what came back on hover. An estimate from the text itself — claude.ai publishes no token count.</dd>
+
+          <dt>Last month · cache 39m</dt>
+          <dd>Beside Claude's own timestamp: how long this conversation stays cached. Let it lapse and the next message re-reads the whole chat, which is slower and takes more of your limit. Estimated from the last message against a one-hour cache.</dd>
+        </dl>
+      </section>
+
+      <section class="guide-card">
+        <h2>If you are on the Free plan</h2>
+        <p>claude.ai reports no figures for Free accounts, so there is nothing to poll for. The extension can read them from your chats instead, as each reply arrives — turn that on from the popup or in Settings. Your usage then appears after your next message.</p>
+      </section>
+
+      <section class="guide-card">
+        <h2>Where your data goes</h2>
+        <p>Nowhere. The extension talks to claude.ai and nothing else, using the session already in your browser. No account, no server, no analytics. Settings sync with your Chrome profile; what it reads about your usage stays on this computer.</p>
+      </section>
+
+      <footer class="guide-foot">
+        <button class="btn btn--primary" type="button" id="done">Start using it</button>
+        <button class="btn" type="button" id="settings">Open Settings</button>
+      </footer>
+    </main>
+    <script src="welcome.js"></script>
+  </body>
+</html>

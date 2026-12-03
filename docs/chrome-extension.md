@@ -69,6 +69,20 @@ request this reads, so they will see nothing. And the desktop widget cannot do a
 there is no claude.ai page for it to watch, so Free support is the one thing the extension
 has and the widget does not.
 
+## The pace mark
+
+Each bar carries a hairline where an evenly spent window would have reached by now —
+elapsed over total. Fill short of it is slower than even, past it is faster.
+
+It is deliberately silent: no colour, no warning, nothing that pops up. Spending a window
+unevenly is a choice, not a mistake — unused allowance is lost at the reset, so finishing a
+session in two hours is a perfectly good way to use it. Hovering the mark is where the words
+are: how far ahead or behind, and the room left as a rate, which is what is worth knowing
+before starting something long. Twelve percent used after the first hour of five leaves 22%
+an hour for the rest, where the window started at 20.
+
+The desktop widget draws the same mark from the same two functions in the shared core.
+
 ## Pace, and the size of a chat
 
 Hovering a reading on the strip says how fast it is going: *"Averaging 10% an hour this
@@ -144,6 +158,7 @@ other computers. The usage it last read is kept locally and is never synced.
 | --- | --- |
 | `manifest.json` | Manifest V3. Asks only for `storage`, `alarms`, `scripting` and `https://claude.ai/*`. |
 | `background.js` | Service worker: owns the settings, fetches usage from claude.ai, keeps the countdown with `chrome.alarms`, paints the badge, and keeps what the page reader hears. |
+| `welcome.html` / `.css` / `.js` | The guide shown once on install, and again from Settings → About. |
 | `claude-cache.js` | The cache countdown beside claude.ai's timestamp, from the chat's last message and an assumed lifetime. |
 | `claude-page.js` / `claude-bridge.js` | The Free plan reader, registered only while that setting is on: one half in the page's world to read the reply stream, one in ours to carry the numbers back. |
 | `popup.html` / `popup.js` / `popup.css` | The panel itself, the same markup and styles as the desktop widget. |

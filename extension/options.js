@@ -141,6 +141,7 @@
 
     $('org').addEventListener('change', (e) => send('chooseOrg', { uuid: e.target.value }).then(render));
     $('open-claude').addEventListener('click', () => send('openClaude'));
+    $('open-guide').addEventListener('click', () => send('openGuide'));
 
     built = true;
   }
