@@ -566,6 +566,24 @@
     return left / hoursLeft;
   }
 
+  /**
+   * A moment as a clock time the reader can compare with their own day: "3:27 PM", or
+   * "Mon 9:40 AM" once it falls on another date. Always in the device's own time zone and
+   * format — the projection is for deciding whether something fits before dinner, so UTC
+   * or a 24-hour clock on a machine set to neither would make it useless.
+   *
+   * locale and timeZone exist for the tests; in the app both are left to the device.
+   */
+  function formatLocalTime(at, { now = Date.now(), locale = undefined, timeZone = undefined } = {}) {
+    const when = new Date(at);
+    if (!Number.isFinite(when.getTime())) return '';
+    const options = { hour: 'numeric', minute: '2-digit' };
+    if (timeZone) options.timeZone = timeZone;
+    const dayOf = (date) => date.toLocaleDateString(locale, timeZone ? { timeZone } : undefined);
+    if (dayOf(when) !== dayOf(new Date(now))) options.weekday = 'short';
+    return when.toLocaleTimeString(locale, options);
+  }
+
   /* ---------- Organizations ---------- */
 
   /**
@@ -860,6 +878,7 @@
     resolveOrg,
     levelFor,
     formatDuration,
+    formatLocalTime,
     formatClock,
     clampRefreshMinutes,
     RefreshScheduler,

@@ -85,8 +85,12 @@ The desktop widget draws the same mark from the same two functions in the shared
 
 ## Pace, and the size of a chat
 
-Hovering a reading on the strip says how fast it is going: *"Averaging 10% an hour this
-session — about 2h to 100% at that pace."*
+Hovering a reading on the strip says how fast it is going, and when that runs out:
+*"Averaging 20% an hour this session — limit around 4:16 PM at that pace."*
+
+The moment, rather than the distance to it: a clock time can be held against the rest of
+your day, where "in about 2h" has to be worked out first. It is always in the device's own
+time zone and clock format, and it names the day once the projection lands on another one.
 
 The headline figure is the average over the window so far — what has been used, divided by
 how long the window has been running. claude.ai reports when a window resets but not how

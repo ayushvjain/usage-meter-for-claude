@@ -142,7 +142,9 @@
     if (!avg) return '';
     const rate = avg >= 10 ? Math.round(avg) : Math.round(avg * 10) / 10;
     const pace = `Averaging ${rate}% an hour this ${limit.kind === 'session' ? 'session' : 'week'}`;
-    return entry.etaMs ? `${pace} — about ${core.formatDuration(entry.etaMs)} to 100% at that pace.` : `${pace}.`;
+    return entry.etaMs
+      ? `${pace} — limit around ${core.formatLocalTime(Date.now() + entry.etaMs)} at that pace.`
+      : `${pace}.`;
   }
 
   /** What the pace mark means, in words, for whoever hovers it. */

@@ -718,8 +718,11 @@
     }
 
     const pace = avg > 0 ? `Averaging ${rounded(avg)}% an hour this ${limit.kind === 'session' ? 'session' : 'week'}` : 'Nothing used yet';
+    /* The moment itself, not how far away it is: "around 3:27 PM" can be held against the
+       rest of your day, where "in about 2h" has to be worked out first. In the device's own
+       time zone and clock format. */
     const projection = entry.etaMs
-      ? `${pace} — about ${core.formatDuration(entry.etaMs)} to 100% at that pace.`
+      ? `${pace} — limit around ${core.formatLocalTime(Date.now() + entry.etaMs)} at that pace.`
       : avg > 0
         ? `${pace}. It resets before running out at that pace.`
         : `${pace}.`;

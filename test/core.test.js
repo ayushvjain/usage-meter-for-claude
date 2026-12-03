@@ -844,3 +844,34 @@ test('headroomRate says nothing once the window has run out of time', () => {
   assert.strictEqual(core.headroomRate({ percent: 50, resetsAt: new Date(now - 60000).toISOString(), now }), null);
   assert.strictEqual(core.headroomRate({ percent: 50, resetsAt: null, now }), null);
 });
+
+/* ---------- Clock times for the projection ---------- */
+
+test('formatLocalTime gives a clock time in the reader‘s own day', () => {
+  const now = Date.UTC(2026, 11, 3, 9, 0, 0);
+  const at = Date.UTC(2026, 11, 3, 15, 27, 0);
+  assert.strictEqual(core.formatLocalTime(at, { now, locale: 'en-US', timeZone: 'UTC' }), '3:27 PM');
+  // A device set to a 24-hour locale gets a 24-hour clock, with no extra work.
+  assert.strictEqual(core.formatLocalTime(at, { now, locale: 'en-GB', timeZone: 'UTC' }), '15:27');
+});
+
+test('formatLocalTime names the day once it is a different one', () => {
+  const now = Date.UTC(2026, 11, 3, 22, 0, 0);
+  const at = Date.UTC(2026, 11, 5, 9, 40, 0);
+  const text = core.formatLocalTime(at, { now, locale: 'en-US', timeZone: 'UTC' });
+  assert.match(text, /^Sat\b/, 'a projection days out has to say which day');
+  assert.match(text, /9:40\s?AM/);
+});
+
+test('formatLocalTime follows the time zone it is given', () => {
+  const now = Date.UTC(2026, 11, 3, 9, 0, 0);
+  const at = Date.UTC(2026, 11, 3, 20, 27, 0);
+  // The same instant, read in New York and in Kolkata: different clocks, and different days.
+  assert.strictEqual(core.formatLocalTime(at, { now, locale: 'en-US', timeZone: 'America/New_York' }), '3:27 PM');
+  assert.match(core.formatLocalTime(at, { now, locale: 'en-US', timeZone: 'Asia/Kolkata' }), /^Fri\b/);
+});
+
+test('formatLocalTime says nothing for a time that is not one', () => {
+  assert.strictEqual(core.formatLocalTime(NaN), '');
+  assert.strictEqual(core.formatLocalTime('whenever'), '');
+});
