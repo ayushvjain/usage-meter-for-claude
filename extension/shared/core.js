@@ -522,6 +522,50 @@
     };
   }
 
+  /* ---------- Even pace, and the room left ---------- */
+
+  /*
+   * A percentage says how much is gone, not whether that is a lot for this point in the
+   * window. Two small sums answer that.
+   *
+   * The tick is where the bar would be if the window were spent evenly: elapsed over total.
+   * Drawn on the bar it needs no words — fill short of the tick is slower than even, past it
+   * is faster.
+   *
+   * Even is not a target, though, and the code must not imply it is. Unused allowance is
+   * simply lost at the reset, so somebody who means to spend a whole session in two hours is
+   * not doing anything wrong by being far past the tick. What the tick is actually good for
+   * is the other question: start something long now, and will it still be running when the
+   * limit stops it?
+   */
+
+  /** Where an evenly spent window would have reached by now, 0-100, or null if unknowable. */
+  function evenPacePercent({ resetsAt, kind, windowMs = null, now = Date.now() }) {
+    const length = windowMs || WINDOW_MS[kind];
+    if (!length || !resetsAt) return null;
+    const reset = new Date(resetsAt).getTime();
+    if (!Number.isFinite(reset)) return null;
+    const elapsed = length - (reset - now);
+    if (!(elapsed >= 0) || elapsed > length) return null;
+    return clampPercent((elapsed / length) * 100);
+  }
+
+  /**
+   * What is left to spend, as a rate: everything still unused, over the time still to run.
+   * It rises while you go slowly and falls while you sprint, which is the number worth
+   * knowing before starting something long. null once the window is spent or over.
+   */
+  function headroomRate({ percent, resetsAt, now = Date.now() }) {
+    if (!resetsAt) return null;
+    const reset = new Date(resetsAt).getTime();
+    if (!Number.isFinite(reset)) return null;
+    const hoursLeft = (reset - now) / HOUR;
+    if (!(hoursLeft > 0)) return null;
+    const left = 100 - Number(percent);
+    if (!(left > 0)) return 0;
+    return left / hoursLeft;
+  }
+
   /* ---------- Organizations ---------- */
 
   /**
@@ -797,6 +841,8 @@
     peakSegmentsForLocalDay,
     localDayFraction,
     parseUsage,
+    evenPacePercent,
+    headroomRate,
     CACHE_TTL_MS,
     cacheWindow,
     parseChatgptUsage,

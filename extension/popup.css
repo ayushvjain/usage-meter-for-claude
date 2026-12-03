@@ -343,11 +343,48 @@ body {
 }
 
 .track {
+  position: relative;
   grid-column: 1 / -1;
   height: var(--bar-height);
   border-radius: 999px;
   background: var(--track);
   overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  width: var(--p, 0%);
+  border-radius: inherit;
+  background: var(--level);
+  transition: width 0.5s ease;
+}
+
+/* Where an evenly spent window would have reached by now. Deliberately quiet: a hairline,
+   no colour of its own, and it explains itself only when hovered. */
+.tick {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  left: var(--tick, 0%);
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--text);
+  opacity: 0.45;
+}
+
+.tick:hover {
+  opacity: 0.9;
+}
+
+/* Wider than it looks, so it can be hovered without hunting for two pixels. */
+.tick::after {
+  content: "";
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  left: -5px;
+  right: -5px;
 }
 
 .fill {
@@ -889,4 +926,23 @@ body {
 
 [data-style="cozy"] .icon-btn {
   border-radius: 3px;
+}
+
+/* The pace mark in Cozy. The weekly gauges are masked into cells, which would chop up a
+   child element, so the mark is painted into the track's own background; the ring takes a
+   notch at the matching angle. A --tick of -10% parks it out of sight when there is none. */
+[data-style="cozy"] .tick {
+  display: none;
+}
+
+[data-style="cozy"] .track {
+  background:
+    linear-gradient(90deg, transparent 0 calc(var(--tick, -10%) - 1px), var(--text) calc(var(--tick, -10%) - 1px) calc(var(--tick, -10%) + 1px), transparent calc(var(--tick, -10%) + 1px) 100%),
+    linear-gradient(90deg, var(--level) 0 var(--p, 0%), var(--track) var(--p, 0%) 100%);
+}
+
+[data-style="cozy"] .limit--hero .track {
+  background:
+    conic-gradient(transparent 0 calc(var(--tick, -10%) - 0.4%), var(--text) calc(var(--tick, -10%) - 0.4%) calc(var(--tick, -10%) + 0.4%), transparent calc(var(--tick, -10%) + 0.4%) 100%),
+    conic-gradient(var(--level) 0 var(--p, 0%), var(--track) var(--p, 0%) 100%);
 }
