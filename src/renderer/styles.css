@@ -338,11 +338,11 @@ body {
   margin-left: -1px;
   border-radius: 1px;
   background: var(--text);
-  opacity: 0.45;
+  opacity: 0.8;
 }
 
 .tick:hover {
-  opacity: 0.9;
+  opacity: 1;
 }
 
 /* Wider than it looks, so it can be hovered without hunting for two pixels. */
