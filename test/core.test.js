@@ -502,3 +502,50 @@ test('all JavaScript files are syntactically valid', () => {
     assert.equal(r.status, 0, `${path.relative(root, f)}: ${r.stderr}`);
   }
 });
+
+/* ---------- Even pace, and the room left ---------- */
+
+const HOUR_MS = 60 * 60 * 1000;
+
+test('evenPacePercent marks how far an evenly spent window would be', () => {
+  const now = Date.now();
+  // One hour into a five-hour session.
+  assert.strictEqual(core.evenPacePercent({ resetsAt: new Date(now + 4 * HOUR_MS).toISOString(), kind: 'session', now }), 20);
+  // Half way through the week.
+  assert.strictEqual(core.evenPacePercent({ resetsAt: new Date(now + 3.5 * 24 * HOUR_MS).toISOString(), kind: 'weekly', now }), 50);
+});
+
+test('evenPacePercent believes a window that reports its own length', () => {
+  const now = Date.now();
+  const resetsAt = new Date(now + 1.5 * HOUR_MS).toISOString();
+  assert.strictEqual(core.evenPacePercent({ resetsAt, windowMs: 3 * HOUR_MS, now }), 50);
+});
+
+test('evenPacePercent says nothing when the window is unknown', () => {
+  const now = Date.now();
+  assert.strictEqual(core.evenPacePercent({ resetsAt: null, kind: 'session', now }), null);
+  assert.strictEqual(core.evenPacePercent({ resetsAt: new Date(now + HOUR_MS).toISOString(), kind: 'mystery', now }), null);
+  const future = new Date(now + 9 * HOUR_MS).toISOString(); // further off than the window is long
+  assert.strictEqual(core.evenPacePercent({ resetsAt: future, kind: 'session', now }), null);
+});
+
+test('headroomRate is what is left over the time left', () => {
+  const now = Date.now();
+  const resetsAt = new Date(now + 4 * HOUR_MS).toISOString();
+  // A quiet first hour leaves more an hour for the rest, which is the point of showing it.
+  assert.strictEqual(core.headroomRate({ percent: 12, resetsAt, now }), 22);
+  assert.strictEqual(core.headroomRate({ percent: 60, resetsAt, now }), 10);
+});
+
+test('headroomRate reports nothing left rather than a negative rate', () => {
+  const now = Date.now();
+  const resetsAt = new Date(now + 2 * HOUR_MS).toISOString();
+  assert.strictEqual(core.headroomRate({ percent: 100, resetsAt, now }), 0);
+  assert.strictEqual(core.headroomRate({ percent: 120, resetsAt, now }), 0);
+});
+
+test('headroomRate says nothing once the window has run out of time', () => {
+  const now = Date.now();
+  assert.strictEqual(core.headroomRate({ percent: 50, resetsAt: new Date(now - 60000).toISOString(), now }), null);
+  assert.strictEqual(core.headroomRate({ percent: 50, resetsAt: null, now }), null);
+});

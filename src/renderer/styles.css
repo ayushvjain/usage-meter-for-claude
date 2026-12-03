@@ -319,11 +319,40 @@ body {
 }
 
 .track {
+  position: relative;
   grid-column: 1 / -1;
   height: var(--bar-height);
   border-radius: 999px;
   background: var(--track);
   overflow: hidden;
+}
+
+/* Where an evenly spent window would have reached by now. Deliberately quiet: a hairline,
+   no colour of its own, and it explains itself only when hovered. */
+.tick {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  left: var(--tick, 0%);
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--text);
+  opacity: 0.45;
+}
+
+.tick:hover {
+  opacity: 0.9;
+}
+
+/* Wider than it looks, so it can be hovered without hunting for two pixels. */
+.tick::after {
+  content: "";
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  left: -5px;
+  right: -5px;
 }
 
 .fill {
@@ -368,6 +397,11 @@ body {
 
 .limit--hero .track {
   height: var(--hero-bar-height);
+}
+
+.limit--hero .tick {
+  top: 0;
+  bottom: 0;
 }
 
 /* ---------- Notices ---------- */

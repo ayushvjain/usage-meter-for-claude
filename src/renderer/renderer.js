@@ -90,6 +90,18 @@
     fill.style.setProperty('--p', `${limit.percent}%`);
     track.append(fill);
 
+    /* A mark where an evenly spent window would have reached by now. It says nothing on its
+       own — no colour, no warning — because spending a window unevenly is a choice, not a
+       mistake. Hovering it is where the words are. */
+    const even = core.evenPacePercent({ resetsAt: limit.resetsAt, kind: limit.kind });
+    if (even !== null) {
+      const tick = document.createElement('div');
+      tick.className = 'tick';
+      tick.style.setProperty('--tick', `${even}%`);
+      tick.title = tickTitle(limit, even);
+      track.append(tick);
+    }
+
     const reset = document.createElement('div');
     reset.className = 'limit-reset';
     reset.dataset.resetsAt = limit.resetsAt || '';
@@ -97,6 +109,29 @@
 
     row.append(label, value, track, reset);
     return row;
+  }
+
+  /** What the pace mark means, in words, for whoever hovers it. */
+  function tickTitle(limit, even) {
+    const window = limit.kind === 'session' ? 'session' : 'week';
+    const lines = [`Even pace for this ${window}: ${Math.round(even)}% by now.`];
+
+    const difference = Math.round(limit.percent - even);
+    if (difference >= 2) lines.push(`You are ${difference} points ahead of it.`);
+    else if (difference <= -2) lines.push(`You are ${Math.abs(difference)} points behind it.`);
+    else lines.push('You are about level with it.');
+
+    const headroom = core.headroomRate({ percent: limit.percent, resetsAt: limit.resetsAt });
+    if (headroom !== null) {
+      const rate = headroom >= 10 ? Math.round(headroom) : Math.round(headroom * 10) / 10;
+      lines.push(
+        headroom > 0
+          ? `From here you have about ${rate}% an hour of room before the reset.`
+          : 'Nothing left in this window until it resets.',
+      );
+    }
+    lines.push('Spending it unevenly is fine — unused allowance is lost at the reset anyway.');
+    return lines.join('\n');
   }
 
   /** One column of limits: the session first, then each weekly limit. */
