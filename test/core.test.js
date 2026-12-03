@@ -766,3 +766,36 @@ test('parseChatgptStatus reads the plan, the lockout and the credits', () => {
   assert.strictEqual(locked.credits.balance, 5);
   assert.strictEqual(locked.resetCredits, 2);
 });
+
+/* ---------- The prompt cache behind a conversation ---------- */
+
+test('cacheWindow counts down from the last message', () => {
+  const now = Date.UTC(2026, 11, 3, 12, 0, 0);
+  const state = core.cacheWindow({ lastMessageAt: new Date(now - 20 * 60000).toISOString(), now });
+  assert.strictEqual(state.warm, true);
+  assert.strictEqual(Math.round(state.msLeft / 60000), 40, 'forty minutes of the hour left');
+  assert.strictEqual(Math.round(state.idleMs / 60000), 20);
+});
+
+test('cacheWindow goes cold once the window has passed', () => {
+  const now = Date.UTC(2026, 11, 3, 12, 0, 0);
+  const state = core.cacheWindow({ lastMessageAt: now - 95 * 60000, now });
+  assert.strictEqual(state.warm, false);
+  assert.strictEqual(state.msLeft, 0, 'no negative countdowns');
+  assert.strictEqual(Math.round(state.idleMs / 60000), 95);
+});
+
+test('cacheWindow takes a different lifetime when given one', () => {
+  const now = Date.UTC(2026, 11, 3, 12, 0, 0);
+  const fiveMinutes = core.cacheWindow({ lastMessageAt: now - 4 * 60000, now, ttlMs: 5 * 60000 });
+  assert.strictEqual(fiveMinutes.warm, true);
+  assert.strictEqual(Math.round(fiveMinutes.msLeft / 60000), 1);
+  assert.strictEqual(core.cacheWindow({ lastMessageAt: now - 6 * 60000, now, ttlMs: 5 * 60000 }).warm, false);
+});
+
+test('cacheWindow says nothing when the last message is unknown', () => {
+  const now = Date.now();
+  assert.strictEqual(core.cacheWindow({ lastMessageAt: null, now }), null);
+  assert.strictEqual(core.cacheWindow({ lastMessageAt: 'not a date', now }), null);
+  assert.strictEqual(core.cacheWindow({ lastMessageAt: 0, now }), null);
+});

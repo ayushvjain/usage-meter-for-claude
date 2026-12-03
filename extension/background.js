@@ -47,6 +47,7 @@ const DEFAULT_SETTINGS = Object.freeze({
   stripWeekly: true,
   stripPeak: false,
   stripTokens: true,
+  showCacheHint: true, // the cache countdown beside claude.ai's own timestamp
   stripSessionReset: true,
   stripWeeklyReset: true,
   stripBars: true,
@@ -101,7 +102,7 @@ function cleanSettings(input) {
   s.showBadge = Boolean(s.showBadge);
   s.trackFreeUsage = Boolean(s.trackFreeUsage);
   s.showStrip = Boolean(s.showStrip);
-  for (const key of ['stripSession', 'stripWeekly', 'stripPeak', 'stripTokens', 'stripSessionReset', 'stripWeeklyReset', 'stripBars']) {
+  for (const key of ['stripSession', 'stripWeekly', 'stripPeak', 'stripTokens', 'stripSessionReset', 'stripWeeklyReset', 'stripBars', 'showCacheHint']) {
     s[key] = Boolean(s[key]);
   }
   s.style = core.STYLES.includes(s.style) ? s.style : DEFAULT_SETTINGS.style;
@@ -273,11 +274,17 @@ async function bumpReaderStats(patch) {
 async function syncReader() {
   const settings = await loadSettings();
   const wanted = [];
-  if (settings.showStrip) {
+  /* The strip and the cache countdown are separate switches but one injection: they share
+     the shared core and the conversation reader, and registering those twice would run them
+     twice on the page. Each script checks its own setting before drawing anything. */
+  if (settings.showStrip || settings.showCacheHint) {
+    const js = ['shared/core.js', 'claude-tokens.js'];
+    if (settings.showStrip) js.push('claude-strip.js');
+    if (settings.showCacheHint) js.push('claude-cache.js');
     wanted.push({
       id: STRIP_ID,
       matches: ['https://claude.ai/*'],
-      js: ['shared/core.js', 'claude-tokens.js', 'claude-strip.js'],
+      js,
       runAt: 'document_idle',
     });
   }
@@ -305,7 +312,15 @@ async function syncReader() {
     const want = new Set(wanted.map((script) => script.id));
     const stale = [...have].filter((id) => !want.has(id) && (id === STRIP_ID || id.startsWith(READER_ID)));
     if (stale.length) await chrome.scripting.unregisterContentScripts({ ids: stale });
-    const missing = wanted.filter((script) => !have.has(script.id));
+    // A script already registered under this id may name a different set of files — turning
+    // the cache countdown on while the strip is on, say — so re-register rather than skip.
+    const changed = wanted.filter((script) => {
+      const current = registered.find((entry) => entry.id === script.id);
+      return current && JSON.stringify(current.js) !== JSON.stringify(script.js);
+    });
+    if (changed.length) await chrome.scripting.unregisterContentScripts({ ids: changed.map((c) => c.id) });
+    const live = new Set([...have].filter((id) => !changed.some((c) => c.id === id)));
+    const missing = wanted.filter((script) => !live.has(script.id));
     if (missing.length) await chrome.scripting.registerContentScripts(missing);
     await bumpReaderStats({ error: null });
   } catch (err) {
@@ -544,7 +559,7 @@ const handlers = {
     await saveSettings(settings);
     if (key === 'refreshMinutes') await scheduleNext();
     if (key === 'style') await paintIcon(settings);
-    if (key === 'trackFreeUsage' || key === 'showStrip') {
+    if (key === 'trackFreeUsage' || key === 'showStrip' || key === 'showCacheHint') {
       await syncReader();
       if (key === 'trackFreeUsage') await runRefresh(); // pick up or drop stream readings at once
     }

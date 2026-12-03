@@ -93,6 +93,30 @@ token count for a chat, so this is measured from the text itself at roughly four
 a token: an estimate, always shown with a `~`, and it counts text only, not images or files.
 Turn it off with **Chat size** in the gear menu.
 
+## How long the chat stays cached
+
+Claude keeps a conversation's history cached so a reply doesn't have to re-read all of it.
+Leave a chat alone long enough and that lapses: the next message pays for the whole history
+again, which is slower and takes a bigger bite out of the session limit.
+
+The countdown for it sits where the answer to "how long since I touched this?" already is —
+beside claude.ai's own timestamp under the last message:
+
+> ⧉ 🔊 ↻ Last month · *cache 39m*
+
+and once the window has passed, *cache expired*. Hovering either explains what it means and
+what it is based on. Turn it off with **Cache countdown** in the strip's gear menu.
+
+**It is an estimate, and the extension says so everywhere it appears.** Nothing reports the
+cache: there is no endpoint for it and nothing in the page says whether a conversation is
+still warm. What can be known is when the chat's last message was, which the extension
+already reads for the chat size, measured against an assumed one-hour lifetime.
+
+claude.ai's markup is its own, so the timestamp is found by what it reads like — a short
+piece of text shaped like a relative time, lowest on the page — rather than by a class name.
+When no timestamp can be found, the same line appears on the strip instead, so the
+information is never silently lost.
+
 ## Settings
 
 The strip carries its own: the **gear** on it opens a short menu for what it shows — session,
@@ -120,6 +144,7 @@ other computers. The usage it last read is kept locally and is never synced.
 | --- | --- |
 | `manifest.json` | Manifest V3. Asks only for `storage`, `alarms`, `scripting` and `https://claude.ai/*`. |
 | `background.js` | Service worker: owns the settings, fetches usage from claude.ai, keeps the countdown with `chrome.alarms`, paints the badge, and keeps what the page reader hears. |
+| `claude-cache.js` | The cache countdown beside claude.ai's timestamp, from the chat's last message and an assumed lifetime. |
 | `claude-page.js` / `claude-bridge.js` | The Free plan reader, registered only while that setting is on: one half in the page's world to read the reply stream, one in ours to carry the numbers back. |
 | `popup.html` / `popup.js` / `popup.css` | The panel itself, the same markup and styles as the desktop widget. |
 | `options.html` / `options.js` / `options.css` | The Settings page, the same controls as the desktop Settings window. |

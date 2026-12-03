@@ -60,12 +60,20 @@
 
     let input = 0;
     let output = 0;
+    let lastMessageAt = 0;
     for (const message of messages) {
       const size = textOf(message).length;
       if (message && message.sender === 'assistant') output += size;
       else input += size;
+      // When the chat was last touched, for the cache countdown. Messages are not always in
+      // order once a conversation has been branched, so take the latest rather than the last.
+      for (const field of ['updated_at', 'created_at']) {
+        const at = message && typeof message[field] === 'string' ? new Date(message[field]).getTime() : NaN;
+        if (Number.isFinite(at) && at > lastMessageAt) lastMessageAt = at;
+      }
     }
     return {
+      lastMessageAt: lastMessageAt || null,
       input: Math.round(input / CHARS_PER_TOKEN),
       output: Math.round(output / CHARS_PER_TOKEN),
       messages: messages.length,
