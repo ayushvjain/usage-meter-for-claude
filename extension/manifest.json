@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Usage Meter for Claude",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "See your Claude session and weekly usage, reset countdowns and peak hours in one click.",
   "minimum_chrome_version": "116",
   "action": {
