@@ -33,6 +33,18 @@
     return rect.width > 0 && rect.height > 0;
   }
 
+  /*
+   * Whether the timestamp is actually being painted, as opposed to merely being there.
+   * claude.ai keeps it in the row and fades it in on hover, so between hovers it holds its
+   * width while showing nothing — which is the gap the countdown used to sit after.
+   */
+  function isShowing(el) {
+    if (!el || !(el.textContent || '').trim()) return false;
+    const style = getComputedStyle(el);
+    if (style.visibility === 'hidden' || style.display === 'none') return false;
+    return Number(style.opacity) > 0.05;
+  }
+
   /** The timestamp at the end of the last message, or null. */
   function findTimestamp() {
     const tagged = [...document.querySelectorAll('time[datetime]')].filter(isVisible);
@@ -126,15 +138,38 @@
 
     const anchor = findTimestamp();
     if (!anchor || !anchor.parentElement) {
-      remove(); // the strip will carry it instead
+      remove(); // the strip carries it instead
       return;
     }
 
     const el = chip();
-    el.textContent = `· ${text}`;
     el.title = chipTitle(cache, core);
-    if (el.previousElementSibling !== anchor || el.parentElement !== anchor.parentElement) {
-      anchor.insertAdjacentElement('afterend', el);
+
+    /* Follow the timestamp rather than a fixed spot: while it is showing, sit after it;
+       while it is hidden, close up and sit against the buttons instead of marooned across
+       the space it is holding. */
+    if (isShowing(anchor)) {
+      // After the time, so the separator joins the two: "Last month · cache 39m".
+      el.textContent = `· ${text}`;
+      if (el.previousElementSibling !== anchor) anchor.insertAdjacentElement('afterend', el);
+    } else {
+      // Nothing to join on to, so no separator — the row's own spacing is enough.
+      el.textContent = text;
+      if (el.nextElementSibling !== anchor) anchor.parentElement.insertBefore(el, anchor);
+    }
+
+    watchRow(anchor.parentElement);
+  }
+
+  /* The timestamp fades in and out on hover without the tree changing, which the mutation
+     observer never sees. The row itself has to be listened to. */
+  const watched = new WeakSet();
+
+  function watchRow(row) {
+    if (!row || watched.has(row)) return;
+    watched.add(row);
+    for (const event of ['mouseenter', 'mouseleave', 'focusin', 'focusout']) {
+      row.addEventListener(event, () => setTimeout(update, 60), { passive: true });
     }
   }
 

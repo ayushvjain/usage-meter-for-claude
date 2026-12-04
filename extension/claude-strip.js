@@ -130,10 +130,20 @@
     /* Cells are cut by a mask rather than painted by a repeating gradient: a gradient
        repeats on a fixed period, which does not divide 54px evenly, so the last cell came
        out as a stub. A mask sized at 100%/count always divides exactly. */
+    /* The cells are drawn by a layer of their own rather than by the track, because a mask
+       applies to an element's children too: on the track itself it cut the pace mark in
+       half, or swallowed it whenever it landed in one of the gaps. */
     .strip--cozy .track {
       --segments: 7;
       --segment-gap: 2px;
       height: 9px;
+      border-radius: 1px;
+      background: none;
+    }
+    .strip--cozy .track::before {
+      content: "";
+      position: absolute;
+      inset: 0;
       border-radius: 1px;
       background: linear-gradient(90deg, var(--level) 0 var(--p, 0%), var(--track) var(--p, 0%) 100%);
       -webkit-mask-image: linear-gradient(90deg, #000 0 calc(100% - var(--segment-gap)), transparent calc(100% - var(--segment-gap)) 100%);
@@ -146,7 +156,19 @@
     .strip--cozy .fill { display: none; }
     .strip--cozy .close { border-radius: 2px; }
     .pct { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--level); }
-    .track { width: 54px; height: 5px; border-radius: 999px; background: var(--track); overflow: hidden; flex: none; }
+    .track { position: relative; width: 54px; height: 5px; border-radius: 999px; background: var(--track); flex: none; }
+    .track > .fill { position: absolute; inset: 0 auto 0 0; }
+    /* Outside the gauge, so nothing clips it, and bright enough to be seen at this size. */
+    .tick {
+      position: absolute;
+      top: -3px;
+      bottom: -3px;
+      width: 2px;
+      margin-left: -1px;
+      border-radius: 1px;
+      background: var(--text);
+      opacity: 0.85;
+    }
     /* A span is inline, and width and height do nothing to an inline box: without this the
        bar renders as an empty track. The track itself escapes that only by being a flex item. */
     .fill { display: block; height: 100%; border-radius: inherit; background: var(--level); }
@@ -666,6 +688,18 @@
       fill.className = 'fill';
       fill.style.width = `${pct}%`;
       track.append(fill);
+
+      // The same pace mark the popup and the widget draw: where an evenly spent window
+      // would have reached by now. It sits outside the gauge's mask, or Cozy's cells would
+      // cut it in half — or swallow it whole when it lands in a gap.
+      const even = window.UsageCore.evenPacePercent({ resetsAt: limit.resetsAt, kind: limit.kind });
+      if (even !== null) {
+        const tick = document.createElement('span');
+        tick.className = 'tick';
+        tick.style.left = `${even}%`;
+        track.append(tick);
+      }
+
       wrap.append(track);
     }
 
@@ -732,7 +766,14 @@
         ? `Last hour: ${rounded(entry.perHour)}% an hour.`
         : null;
 
-    return [head, projection, recent];
+    // What the mark on the gauge means, for anyone who wonders what it is.
+    const even = core.evenPacePercent({ resetsAt: limit.resetsAt, kind: limit.kind });
+    const mark =
+      even === null
+        ? null
+        : `The mark is even pace: ${Math.round(even)}% by now. Ahead of it is fine — unused allowance is lost at the reset.`;
+
+    return [head, projection, recent, mark];
   }
 
   /** Peak hours, the same schedule the widget and the popup use. */
@@ -791,9 +832,7 @@
       /* The countdown belongs beside claude.ai's own timestamp. When that cannot be found —
          another part of the site, or markup this no longer recognises — it comes here
          instead, so the information is not simply lost. */
-      const cache = settings.showCacheHint && !document.getElementById('usage-meter-cache')
-        ? window.__usageMeterCacheState
-        : null;
+      const cache = settings.showCacheHint ? window.__usageMeterCacheState : null;
       if (cache) {
         const core = window.UsageCore;
         const divider = document.createElement('span');
