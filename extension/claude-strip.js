@@ -731,6 +731,19 @@
   const rounded = (rate) => (rate >= 10 ? Math.round(rate) : Math.round(rate * 10) / 10);
 
   /*
+   * How the current figure stands against even pace, said plainly. No verdict: faster is not
+   * worse and slower is not better, and which one somebody wants depends on what they are
+   * doing today.
+   */
+  function comparedToEven(percent, even) {
+    if (!(even > 0)) return `You are at ${Math.round(percent)}%.`;
+    const times = percent / even;
+    if (times >= 1.1) return `You are using it about ${rounded(times)}× faster than that.`;
+    if (times <= 0.9) return `You are using it more slowly than that.`;
+    return 'You are going at about that speed.';
+  }
+
+  /*
    * What the hover says about a limit. The headline is the average over the window so far —
    * used, divided by how long the window has been running — because it is there from the
    * first reading and it falls while you wait, which is the number someone deciding whether
@@ -766,12 +779,10 @@
         ? `Last hour: ${rounded(entry.perHour)}% an hour.`
         : null;
 
-    // What the mark on the gauge means, for anyone who wonders what it is.
+    // What the mark on the gauge means, as a comparison and nothing more: being past it is
+    // neither good nor bad, and saying either is not this extension's business.
     const even = core.evenPacePercent({ resetsAt: limit.resetsAt, kind: limit.kind });
-    const mark =
-      even === null
-        ? null
-        : `The mark is even pace: ${Math.round(even)}% by now. Ahead of it is fine — unused allowance is lost at the reset.`;
+    const mark = even === null ? null : `The mark is even pace — ${Math.round(even)}% at this point in the window. ${comparedToEven(limit.percent, even)}`;
 
     return [head, projection, recent, mark];
   }

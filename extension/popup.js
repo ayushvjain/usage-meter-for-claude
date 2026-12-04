@@ -150,12 +150,14 @@
   /** What the pace mark means, in words, for whoever hovers it. */
   function tickTitle(limit, even) {
     const window = limit.kind === 'session' ? 'session' : 'week';
-    const lines = [`Even pace for this ${window}: ${Math.round(even)}% by now.`];
+    const lines = [`Even pace for this ${window}: ${Math.round(even)}% at this point in the window.`];
 
-    const difference = Math.round(limit.percent - even);
-    if (difference >= 2) lines.push(`You are ${difference} points ahead of it.`);
-    else if (difference <= -2) lines.push(`You are ${Math.abs(difference)} points behind it.`);
-    else lines.push('You are about level with it.');
+    const times = even > 0 ? limit.percent / even : null;
+    if (times === null) lines.push(`You are at ${Math.round(limit.percent)}%.`);
+    else if (times >= 1.1) {
+      lines.push(`You are at ${Math.round(limit.percent)}% — using it about ${times >= 10 ? Math.round(times) : Math.round(times * 10) / 10}× faster than that.`);
+    } else if (times <= 0.9) lines.push(`You are at ${Math.round(limit.percent)}% — using it more slowly than that.`);
+    else lines.push(`You are at ${Math.round(limit.percent)}% — about that speed.`);
 
     const headroom = core.headroomRate({ percent: limit.percent, resetsAt: limit.resetsAt });
     if (headroom !== null) {
@@ -166,7 +168,6 @@
           : 'Nothing left in this window until it resets.',
       );
     }
-    lines.push('Spending it unevenly is fine — unused allowance is lost at the reset anyway.');
     return lines.join('\n');
   }
 
