@@ -47,7 +47,6 @@ const DEFAULT_SETTINGS = Object.freeze({
   stripWeekly: true,
   stripPeak: false,
   stripTokens: true,
-  showCacheHint: true, // the cache countdown beside claude.ai's own timestamp
   stripSessionReset: true,
   stripWeeklyReset: true,
   stripBars: true,
@@ -102,7 +101,7 @@ function cleanSettings(input) {
   s.showBadge = Boolean(s.showBadge);
   s.trackFreeUsage = Boolean(s.trackFreeUsage);
   s.showStrip = Boolean(s.showStrip);
-  for (const key of ['stripSession', 'stripWeekly', 'stripPeak', 'stripTokens', 'stripSessionReset', 'stripWeeklyReset', 'stripBars', 'showCacheHint']) {
+  for (const key of ['stripSession', 'stripWeekly', 'stripPeak', 'stripTokens', 'stripSessionReset', 'stripWeeklyReset', 'stripBars']) {
     s[key] = Boolean(s[key]);
   }
   s.style = core.STYLES.includes(s.style) ? s.style : DEFAULT_SETTINGS.style;
@@ -274,17 +273,11 @@ async function bumpReaderStats(patch) {
 async function syncReader() {
   const settings = await loadSettings();
   const wanted = [];
-  /* The strip and the cache countdown are separate switches but one injection: they share
-     the shared core and the conversation reader, and registering those twice would run them
-     twice on the page. Each script checks its own setting before drawing anything. */
-  if (settings.showStrip || settings.showCacheHint) {
-    const js = ['shared/core.js', 'claude-tokens.js'];
-    if (settings.showStrip) js.push('claude-strip.js');
-    if (settings.showCacheHint) js.push('claude-cache.js');
+  if (settings.showStrip) {
     wanted.push({
       id: STRIP_ID,
       matches: ['https://claude.ai/*'],
-      js,
+      js: ['shared/core.js', 'claude-tokens.js', 'claude-strip.js'],
       runAt: 'document_idle',
     });
   }
@@ -312,8 +305,8 @@ async function syncReader() {
     const want = new Set(wanted.map((script) => script.id));
     const stale = [...have].filter((id) => !want.has(id) && (id === STRIP_ID || id.startsWith(READER_ID)));
     if (stale.length) await chrome.scripting.unregisterContentScripts({ ids: stale });
-    // A script already registered under this id may name a different set of files — turning
-    // the cache countdown on while the strip is on, say — so re-register rather than skip.
+    // A script already registered under this id may name a different set of files than the
+    // one wanted now, so re-register rather than skip it.
     const changed = wanted.filter((script) => {
       const current = registered.find((entry) => entry.id === script.id);
       return current && JSON.stringify(current.js) !== JSON.stringify(script.js);
@@ -559,7 +552,7 @@ const handlers = {
     await saveSettings(settings);
     if (key === 'refreshMinutes') await scheduleNext();
     if (key === 'style') await paintIcon(settings);
-    if (key === 'trackFreeUsage' || key === 'showStrip' || key === 'showCacheHint') {
+    if (key === 'trackFreeUsage' || key === 'showStrip') {
       await syncReader();
       if (key === 'trackFreeUsage') await runRefresh(); // pick up or drop stream readings at once
     }

@@ -300,7 +300,6 @@
     { key: 'stripWeekly', label: 'Weekly' },
     { key: 'stripPeak', label: 'Peak hours' },
     { key: 'stripTokens', label: 'Chat size' },
-    { key: 'showCacheHint', label: 'Cache countdown' },
     { group: 'Details' },
     { key: 'stripSessionReset', label: 'Session reset time' },
     { key: 'stripWeeklyReset', label: 'Weekly reset time' },
@@ -838,26 +837,6 @@
             : 'Trying again now. If this sticks, open claude.ai in a tab and check you are still signed in.',
         ]);
         strip.append(divider, stale);
-      }
-
-      /* The countdown belongs beside claude.ai's own timestamp. When that cannot be found —
-         another part of the site, or markup this no longer recognises — it comes here
-         instead, so the information is not simply lost. */
-      const cache = settings.showCacheHint ? window.__usageMeterCacheState : null;
-      if (cache) {
-        const core = window.UsageCore;
-        const divider = document.createElement('span');
-        divider.className = 'divider';
-        const chip = document.createElement('span');
-        chip.className = 'tokens';
-        chip.textContent = cache.warm ? `Cache ${countdown(new Date(cache.expiresAt).toISOString())}` : 'Cache expired';
-        explains(chip, colours, () => [
-          cache.warm
-            ? `Claude still has this chat cached, for about ${core.formatDuration(cache.msLeft)} more.`
-            : `Idle ${core.formatDuration(cache.idleMs)}, so the next message re-reads the whole chat.`,
-          `Estimated against an assumed ${core.formatDuration(cache.ttlMs)} cache — nothing reports this directly.`,
-        ]);
-        strip.append(divider, chip);
       }
 
       if (settings.stripTokens && tokenEstimate && tokenEstimate.conversation) {

@@ -487,41 +487,6 @@
     };
   }
 
-  /* ---------- The prompt cache behind a conversation ---------- */
-
-  /*
-   * Claude keeps a chat's history cached so a reply does not have to re-read all of it. Let
-   * the chat sit idle and that cache lapses, and the next message pays for the whole history
-   * again — slower, and a bigger bite out of the session limit.
-   *
-   * None of that is reported anywhere: there is no endpoint for it and nothing in the page
-   * says whether a conversation is still cached. What can be known is when the last message
-   * in the chat was, and how long the cache is understood to last. So this is arithmetic on
-   * an assumption, not a reading, and everything built on it says so.
-   */
-
-  const CACHE_TTL_MS = 60 * MINUTE;
-
-  /**
-   * Where a conversation stands against that window, or null when the time of its last
-   * message is unknown — in which case say nothing rather than guess.
-   */
-  function cacheWindow({ lastMessageAt, now = Date.now(), ttlMs = CACHE_TTL_MS }) {
-    const at = typeof lastMessageAt === 'string' ? new Date(lastMessageAt).getTime() : Number(lastMessageAt);
-    if (!Number.isFinite(at) || at <= 0) return null;
-    const ttl = Number(ttlMs) > 0 ? Number(ttlMs) : CACHE_TTL_MS;
-    const expiresAt = at + ttl;
-    const msLeft = expiresAt - now;
-    return {
-      lastMessageAt: at,
-      expiresAt,
-      ttlMs: ttl,
-      warm: msLeft > 0,
-      msLeft: Math.max(0, msLeft),
-      idleMs: Math.max(0, now - at),
-    };
-  }
-
   /* ---------- Even pace, and the room left ---------- */
 
   /*
@@ -861,8 +826,6 @@
     parseUsage,
     evenPacePercent,
     headroomRate,
-    CACHE_TTL_MS,
-    cacheWindow,
     parseChatgptUsage,
     parseChatgptStatus,
     limitId,
