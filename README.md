@@ -1,6 +1,6 @@
 # Usage Meter for Claude
 
-A small Windows desktop widget — and a Chrome extension — that show how much of your Claude plan you have used, when each limit resets, and whether Claude's peak hours are on right now.
+A small Windows desktop widget, and a Chrome extension, that show how much of your Claude plan you have used, when each limit resets, and whether Claude's peak hours are on right now.
 
 <a href="https://apps.microsoft.com/detail/9PKK2BWSPQG6?mode=direct"><img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200" alt="Get it from Microsoft" /></a>
 
@@ -42,7 +42,7 @@ The same meter, in your browser toolbar: click the icon and the panel drops down
   <img src="docs/chrome-popup-light.png" width="280" alt="Chrome popup in light mode" />
 </p>
 
-It can also show usage on the **Free plan**, which the desktop widget can't: claude.ai reports no figures for Free accounts, so the extension reads them from your chats as each reply arrives. That's off by default — turn it on in Settings, or from the popup itself.
+It can also show usage on the **Free plan**, which the desktop widget can't: claude.ai reports no figures for Free accounts, so the extension reads them from your chats as each reply arrives. That's off by default, turn it on in Settings, or from the popup itself.
 
 It isn't in the Chrome Web Store yet: open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and choose this repository's `extension` folder. See [docs/chrome-extension.md](docs/chrome-extension.md) for the details.
 

@@ -205,11 +205,11 @@
     if (reader.readings) {
       el.textContent = `Reader on. ${reader.readings} reading${reader.readings === 1 ? '' : 's'} so far, last at ${new Date(reader.lastAt).toLocaleTimeString()}.`;
     } else if (reader.timelines) {
-      el.textContent = `Reader on, and it has seen ${reader.timelines} chat request${reader.timelines === 1 ? '' : 's'} — but on claude.ai's newer transport, which it can't read yet.`;
+      el.textContent = `Reader on, and it has seen ${reader.timelines} chat request${reader.timelines === 1 ? '' : 's'}, but on claude.ai's newer transport, which it can't read yet.`;
     } else if (seen) {
       el.textContent = `Reader on, ${seen} chat request${seen === 1 ? '' : 's'} seen, none carrying usage yet.`;
     } else {
-      el.textContent = 'Reader on. Nothing seen yet — send a message on claude.ai in a tab opened since you turned this on.';
+      el.textContent = 'Reader on. Nothing seen yet. Send a message on claude.ai in a tab opened since you turned this on.';
     }
   }
 

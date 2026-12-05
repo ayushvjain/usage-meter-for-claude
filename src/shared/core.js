@@ -205,7 +205,7 @@
   /* ---------- Usage from the chat stream (Free accounts) ---------- */
 
   /*
-   * Free accounts are entitled to /api/organizations/<id>/usage — it answers 200 — but
+   * Free accounts are entitled to /api/organizations/<id>/usage, it answers 200, but
    * claude.ai puts nothing in it: every bucket null and an empty `limits` list. The figures
    * do exist, in the chat stream: each reply carries a `message_limit` event with a
    * `windows` map, and claude.ai keeps sending it on Free. Reading it needs a page to watch,
@@ -296,7 +296,7 @@
    * through this window, and when do I run out if I carry on like this.
    *
    * Readings are kept per limit and per window: a reset starts a new window, and rates must
-   * never be measured across one. Only the last few hours are kept — a 5-hour window cannot
+   * never be measured across one. Only the last few hours are kept, a 5-hour window cannot
    * use more than that, and the weekly one is read often enough that older points add
    * nothing but storage.
    */
@@ -365,7 +365,7 @@
   /**
    * The average pace since this window began: what has been used, over how long it has been
    * running. Unlike usageRate it needs no history at all, so it can answer immediately, and
-   * it falls on its own while nothing is being used — which is the honest picture of an
+   * it falls on its own while nothing is being used, which is the honest picture of an
    * average. null when the window length or its reset is unknown, or it has only just begun.
    */
   function averageRate({ percent, resetsAt, kind, windowMs = null, now = Date.now() }) {
@@ -384,7 +384,7 @@
 
   /**
    * How long until this limit reaches 100% at that rate, in ms. null when it is not moving,
-   * when there is no rate yet, or when the window resets before it would run out — in which
+   * when there is no rate yet, or when the window resets before it would run out, in which
    * case the reset, not the rate, is what matters.
    */
   function timeToLimit({ percent, ratePerHour, resetsAt = null, now = Date.now() }) {
@@ -412,7 +412,7 @@
    * three needs no code.
    *
    * These meters cover Codex, Work, Workspace Agents and ChatGPT for Excel. Chat
-   * conversations are NOT in them — the Usage page says so itself — which is why the labels
+   * conversations are NOT in them, the Usage page says so itself, which is why the labels
    * name those surfaces instead of saying "ChatGPT". A full gauge beside the wrong name
    * would read as "you have plenty left" to someone who had just been cut off mid-chat.
    */
@@ -466,7 +466,7 @@
   /**
    * The rest of that response: what plan it is, whether the limit has been hit, and the
    * credits that keep Codex and Work running once it has. Separate from the limits because
-   * it is not a gauge — it is the context around one.
+   * it is not a gauge, it is the context around one.
    */
   function parseChatgptStatus(raw) {
     if (!raw || typeof raw !== 'object') return null;
@@ -494,7 +494,7 @@
    * window. Two small sums answer that.
    *
    * The tick is where the bar would be if the window were spent evenly: elapsed over total.
-   * Drawn on the bar it needs no words — fill short of the tick is slower than even, past it
+   * Drawn on the bar it needs no words, fill short of the tick is slower than even, past it
    * is faster.
    *
    * Even is not a target, though, and the code must not imply it is. Unused allowance is
@@ -534,7 +534,7 @@
   /**
    * A moment as a clock time the reader can compare with their own day: "3:27 PM", or
    * "Mon 9:40 AM" once it falls on another date. Always in the device's own time zone and
-   * format — the projection is for deciding whether something fits before dinner, so UTC
+   * format, the projection is for deciding whether something fits before dinner, so UTC
    * or a 24-hour clock on a machine set to neither would make it useless.
    *
    * locale and timeZone exist for the tests; in the app both are left to the device.

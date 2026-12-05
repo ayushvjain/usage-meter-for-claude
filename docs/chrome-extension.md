@@ -44,7 +44,7 @@ opening the popup. Turn it off in Settings → General.
 
 claude.ai answers the usage endpoint for a Free account, but puts nothing in it: every
 bucket null and an empty list. That is not a permissions problem and no amount of polling
-will produce a number — on Free there is simply nothing behind that endpoint.
+will produce a number, on Free there is simply nothing behind that endpoint.
 
 The figures do exist, in the chat itself. Each reply carries a `message_limit` event with a
 `windows` map holding the 5-hour and weekly utilization and their reset times, and claude.ai
@@ -60,7 +60,7 @@ What that reader does, and doesn't:
 - It is registered at runtime, so turning the setting off removes it from the page rather
   than leaving it there idle.
 - Usage appears after your next message, not before. A fresh install shows nothing until you
-  chat, and the numbers are as fresh as your last reply — the popup says so under the bars.
+  chat, and the numbers are as fresh as your last reply, the popup says so under the bars.
 - The last reading is kept per organization and survives restarts, so the popup has
   something to show when you open it.
 
@@ -71,11 +71,11 @@ has and the widget does not.
 
 ## The pace mark
 
-Each bar carries a hairline where an evenly spent window would have reached by now —
+Each bar carries a hairline where an evenly spent window would have reached by now:
 elapsed over total. Fill short of it is slower than even, past it is faster.
 
 It is deliberately silent: no colour, no warning, nothing that pops up. Spending a window
-unevenly is a choice, not a mistake — unused allowance is lost at the reset, so finishing a
+unevenly is a choice, not a mistake, unused allowance is lost at the reset, so finishing a
 session in two hours is a perfectly good way to use it. Hovering the mark is where the words
 are: how far ahead or behind, and the room left as a rate, which is what is worth knowing
 before starting something long. Twelve percent used after the first hour of five leaves 22%
@@ -86,13 +86,13 @@ The desktop widget draws the same mark from the same two functions in the shared
 ## Pace, and the size of a chat
 
 Hovering a reading on the strip says how fast it is going, and when that runs out:
-*"Averaging 20% an hour this session — limit around 4:16 PM at that pace."*
+*"Averaging 20% an hour this session, limit around 4:16 PM at that pace."*
 
 The moment, rather than the distance to it: a clock time can be held against the rest of
 your day, where "in about 2h" has to be worked out first. It is always in the device's own
 time zone and clock format, and it names the day once the projection lands on another one.
 
-The headline figure is the average over the window so far — what has been used, divided by
+The headline figure is the average over the window so far, what has been used, divided by
 how long the window has been running. claude.ai reports when a window resets but not how
 long it is; the lengths are fixed (five hours for the session, seven days for the weekly
 limits), so the elapsed time is known and the average is there from the very first reading.
@@ -100,12 +100,12 @@ It also falls on its own while you are idle, which is the point: wait a few minu
 watch the pace drop and the projection stretch.
 
 Underneath, when there are enough readings to mean something and it differs from the
-average, comes *"Last hour: 22% an hour"* — what is happening right now, as opposed to over
+average, comes *"Last hour: 22% an hour"*, what is happening right now, as opposed to over
 the whole window. Those readings are kept per limit and per window, so a reset starts the
 measurement again rather than averaging across it. The same headline is the popup's tooltip
 on each bar.
 
-The strip can also show the size of the conversation you have open — `Chat ~12k tokens`,
+The strip can also show the size of the conversation you have open, `Chat ~12k tokens`,
 with the split between what you sent and what came back on hover. claude.ai publishes no
 token count for a chat, so this is measured from the text itself at roughly four characters
 a token: an estimate, always shown with a `~`, and it counts text only, not images or files.
@@ -113,8 +113,8 @@ Turn it off with **Chat size** in the gear menu.
 
 ## Settings
 
-The strip carries its own: the **gear** on it opens a short menu for what it shows — session,
-weekly, peak hours, each reset time, and the bars — which is what people reach for while
+The strip carries its own: the **gear** on it opens a short menu for what it shows, session,
+weekly, peak hours, each reset time, and the bars, which is what people reach for while
 looking at it. Changes apply at once and follow you to every claude.ai tab.
 
 **Advanced settings…** at the bottom of that menu opens the full page, which is also where
@@ -123,7 +123,7 @@ right-click the toolbar icon → **Options** and the popup's `⋯` menu go.
 - **General:** refresh interval (1 to 30 minutes), peak hours, the toolbar badge, and
   reading Free plan usage from claude.ai (see above).
 - **Appearance:** style (Cozy, the default graphite dashboard, or Classic, warm paper with
-  serif numbers — the toolbar icon follows your choice), theme (System, Dark or Light), accent colour, size,
+  serif numbers, the toolbar icon follows your choice), theme (System, Dark or Light), accent colour, size,
   and custom CSS. The strip follows all of it, except that on System it takes claude.ai's own
   theme rather than the computer's, so it can't end up light on a dark page.
 - **Account:** which organization to show, if your account has more than one.

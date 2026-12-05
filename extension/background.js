@@ -194,7 +194,7 @@ const BADGE_COLOURS = { ok: '#3f7f6f', warn: '#b8801c', danger: '#b84a33' };
 /*
  * The toolbar icon follows the chosen style, so the thing in the toolbar matches the panel
  * that drops out of it: the segmented graphite dial for Cozy, the warm clay arc for Classic.
- * Only the toolbar changes — the icon in the stores and in the extensions list is the
+ * Only the toolbar changes, the icon in the stores and in the extensions list is the
  * manifest's, which stays the segmented one.
  */
 const ICONS = {
@@ -514,8 +514,8 @@ async function scheduleNext() {
  * Makes sure a countdown exists, without restarting one that is already running.
  *
  * This matters more than it looks. chrome.alarms.create replaces an alarm of the same name
- * and starts its period again, so calling scheduleNext() on a timer — which the strip now
- * does, every twenty seconds — would push the next automatic refresh five minutes into the
+ * and starts its period again, so calling scheduleNext() on a timer, which the strip now
+ * does, every twenty seconds, would push the next automatic refresh five minutes into the
  * future every twenty seconds, and it would never arrive.
  */
 async function ensureAlarm() {
@@ -618,7 +618,7 @@ const handlers = {
 
   /* The strip asks on its own schedule. Without this it only ever showed whatever the last
      alarm left behind, so a missed or failed refresh went unnoticed for as long as the tab
-     stayed open — the numbers simply stopped moving. */
+     stayed open, the numbers simply stopped moving. */
   async refreshStale() {
     refreshIfStale();
     return handlers.get();
@@ -652,7 +652,7 @@ async function wake() {
   await runRefresh();
 }
 
-/* Opened once, on a first install only — never on an update, where it would be an
+/* Opened once, on a first install only, never on an update, where it would be an
    interruption rather than an introduction. */
 chrome.runtime.onInstalled.addListener(async (details) => {
   if (details && details.reason === 'install') {

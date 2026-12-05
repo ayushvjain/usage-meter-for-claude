@@ -42,7 +42,7 @@
 
   /*
    * On "System" the strip follows claude.ai rather than the operating system. They disagree
-   * more often than you would think — claude.ai keeps its own theme setting — and a light
+   * more often than you would think, claude.ai keeps its own theme setting, and a light
    * strip on a dark page is the one way this cannot help but look bolted on.
    */
   function pageIsDark() {
@@ -285,7 +285,7 @@
   /* ---------- The gear menu ---------- */
 
   /*
-   * What the strip shows, chosen from the strip itself — the settings people reach for while
+   * What the strip shows, chosen from the strip itself, the settings people reach for while
    * looking at it. Everything else (theme, style, accent, size, the refresh interval, the
    * toolbar badge) stays on the extension's own Settings page, one click away at the bottom.
    *
@@ -462,7 +462,7 @@
    *
    * The gear is looked up afresh every time rather than captured: each render replaces the
    * whole strip, so a held reference becomes an element that is no longer in the page, whose
-   * rectangle is all zeros — which threw the menu into the top-left corner after every click.
+   * rectangle is all zeros, which threw the menu into the top-left corner after every click.
    */
   function position(panel, anchorRect) {
     const anchor = anchorRect || menuAnchor;
@@ -500,8 +500,8 @@
    * the page makes room for it: nothing is covered, and it rises and falls with the box as
    * that grows with a long prompt or an attachment, with no measuring or following to do.
    *
-   * claude.ai's markup is its own and can change, so the composer is found by what it is —
-   * the editable area, then out to the <fieldset> or <form> around it — never by a class
+   * claude.ai's markup is its own and can change, so the composer is found by what it is:
+   * the editable area, then out to the <fieldset> or <form> around it, never by a class
    * name. With no composer to be found (another part of the site, or markup this no longer
    * recognises) the strip floats at the bottom of the window instead of disappearing.
    */
@@ -577,7 +577,7 @@
     const strip = shadow.querySelector('.strip');
 
     /* A page that rebuilds itself by re-serialising its HTML (claude.ai does, moving between
-       chats) copies this host as a plain, empty <div> — a shadow root does not survive being
+       chats) copies this host as a plain, empty <div>, a shadow root does not survive being
        written out as text. The copy keeps the id while the real host, with the strip in it,
        is left detached. Clear out any such impostor before looking at where things stand. */
     for (const other of document.querySelectorAll('#usage-meter-strip')) {
@@ -638,7 +638,7 @@
 
   /*
    * The size of the conversation on screen, measured by claude-tokens.js. It is an estimate
-   * from the text itself — claude.ai publishes no token count for a chat — so it is always
+   * from the text itself, claude.ai publishes no token count for a chat, so it is always
    * shown with a ~ and says so when hovered.
    */
   let tokenEstimate = null;
@@ -690,7 +690,7 @@
 
       // The same pace mark the popup and the widget draw: where an evenly spent window
       // would have reached by now. It sits outside the gauge's mask, or Cozy's cells would
-      // cut it in half — or swallow it whole when it lands in a gap.
+      // cut it in half, or swallow it whole when it lands in a gap.
       const even = window.UsageCore.evenPacePercent({ resetsAt: limit.resetsAt, kind: limit.kind });
       if (even !== null) {
         const tick = document.createElement('span');
@@ -743,8 +743,8 @@
   }
 
   /*
-   * What the hover says about a limit. The headline is the average over the window so far —
-   * used, divided by how long the window has been running — because it is there from the
+   * What the hover says about a limit. The headline is the average over the window so far:
+   * used, divided by how long the window has been running, because it is there from the
    * first reading and it falls while you wait, which is the number someone deciding whether
    * to keep going actually wants. The last hour is added underneath once there are enough
    * readings to mean something, and only when it differs from the average.
@@ -753,14 +753,18 @@
     const core = window.UsageCore;
     const entry = (trend || {})[core.limitId(limit)] || {};
     const label = limit.kind === 'session' ? 'This session' : 'This week';
-    const head = limit.percent >= 100 ? `${label}: at the limit` : `${label}: ${Math.round(limit.percent)}% used`;
+    if (limit.percent >= 100) {
+      return [`${label}: at the limit`, 'Nothing left until it resets.'];
+    }
+
+    const head = `${label}: ${Math.round(limit.percent)}% used`;
     const avg = entry.avgPerHour;
 
     if (avg === null || avg === undefined) {
       if (entry.perHour) return [head, `Using about ${rounded(entry.perHour)}% an hour over the last hour.`];
       // Either the window has only just opened, so dividing by it is noise, or claude.ai
       // gave no reset time to measure against. Say which rather than showing a bare number.
-      return [head, limit.resetsAt ? 'This window just started — the pace needs a minute or two.' : 'No reset time reported, so there is no window to measure the pace against.'];
+      return [head, limit.resetsAt ? 'This window just started. The pace needs a minute or two.' : 'No reset time reported, so there is no window to measure the pace against.'];
     }
 
     const pace = avg > 0 ? `Averaging ${rounded(avg)}% an hour this ${limit.kind === 'session' ? 'session' : 'week'}` : 'Nothing used yet';
@@ -768,7 +772,7 @@
        rest of your day, where "in about 2h" has to be worked out first. In the device's own
        time zone and clock format. */
     const projection = entry.etaMs
-      ? `${pace} — limit around ${core.formatLocalTime(Date.now() + entry.etaMs)} at that pace.`
+      ? `${pace}. Limit around ${core.formatLocalTime(Date.now() + entry.etaMs)} at that pace.`
       : avg > 0
         ? `${pace}. It resets before running out at that pace.`
         : `${pace}.`;
@@ -781,7 +785,7 @@
     // What the mark on the gauge means, as a comparison and nothing more: being past it is
     // neither good nor bad, and saying either is not this extension's business.
     const even = core.evenPacePercent({ resetsAt: limit.resetsAt, kind: limit.kind });
-    const mark = even === null ? null : `The mark is even pace — ${Math.round(even)}% at this point in the window. ${comparedToEven(limit.percent, even)}`;
+    const mark = even === null ? null : `The mark is even pace: ${Math.round(even)}% at this point in the window. ${comparedToEven(limit.percent, even)}`;
 
     return [head, projection, recent, mark];
   }
@@ -927,8 +931,8 @@
    * different heights on one line (a button beside a line of text) sit at different tops
    * while sharing it, which makes every row look wrapped.
    *
-   * Nothing is hidden to make the row fit. An earlier version dropped detail — peak hours,
-   * then the reset times — when space ran short, and it read as the settings being ignored:
+   * Nothing is hidden to make the row fit. An earlier version dropped detail, peak hours,
+   * then the reset times, when space ran short, and it read as the settings being ignored:
    * switch something on, see nothing, with no way to tell why. A second line is honest.
    */
   function wraps(strip) {
@@ -961,8 +965,12 @@
             lastConversation = here;
             if (api) api.invalidate();
             tokenEstimate = null;
-            refreshTokens(payload.state);
           }
+          /* Every poll, not only when the chat changes. The reader's reply events arrive
+             only while the Free plan setting is on, so for everybody else this is the one
+             thing that keeps the figure current. The reader itself does nothing until its
+             own age limit has passed. */
+          refreshTokens(payload.state);
         }
       }
     } catch {
@@ -984,7 +992,7 @@
 
   /* Being in the page's flow means the strip rides along with the composer on its own:
      nothing to measure, nothing to follow. What does have to be watched is claude.ai
-     rebuilding its tree — moving between chats, or React re-rendering the composer — which
+     rebuilding its tree, moving between chats, or React re-rendering the composer, which
      drops the strip out of the page. Then it goes back in. */
   let pending = null;
   new MutationObserver(() => {

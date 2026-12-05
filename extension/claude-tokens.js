@@ -56,7 +56,11 @@
       return null;
     }
     const messages = Array.isArray(data && data.chat_messages) ? data.chat_messages : null;
-    if (!messages) return null;
+    /* No messages means the read failed, not that the chat is empty: a conversation always
+       has at least the message that started it. Saying so lets the caller try again, where
+       returning zeroes would have been cached and shown as "~0 tokens" for the rest of the
+       conversation, which is exactly what it did. */
+    if (!messages || !messages.length) return null;
 
     let input = 0;
     let output = 0;
@@ -65,6 +69,10 @@
       if (message && message.sender === 'assistant') output += size;
       else input += size;
     }
+    // Messages but no readable text in any of them: the shape has changed under us. Show
+    // nothing rather than a confident zero.
+    if (input + output === 0) return null;
+
     return {
       input: Math.round(input / CHARS_PER_TOKEN),
       output: Math.round(output / CHARS_PER_TOKEN),
@@ -77,14 +85,21 @@
   let inFlight = null;
   let cached = null;
 
+  /* How long an estimate is good for. A conversation grows with every exchange, so a figure
+     read once when the tab opened is wrong within minutes. Re-reading costs a fetch of the
+     whole conversation, which is not free on a long chat, so this is minutes rather than
+     seconds, and a reply landing refreshes it at once anyway. */
+  const MAX_AGE_MS = 3 * 60 * 1000;
+
   /**
-   * The estimate for the conversation on screen. Cached until the chat changes or a reply
-   * arrives, so moving around the page costs nothing.
+   * The estimate for the conversation on screen, re-read when it has gone stale or when the
+   * chat has changed. Everything else is served from the last reading.
    */
   async function current(orgId, { force = false } = {}) {
     const uuid = conversationId();
     if (!uuid || !orgId) return null;
-    if (!force && cached && cached.conversation === uuid) return cached;
+    const fresh = cached && cached.conversation === uuid && Date.now() - cached.at < MAX_AGE_MS;
+    if (!force && fresh) return cached;
     if (inFlight) return inFlight;
     inFlight = measure(orgId, uuid)
       .then((result) => {

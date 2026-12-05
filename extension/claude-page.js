@@ -5,8 +5,8 @@
  * plan usage from claude.ai" is on in Settings.
  *
  * Why it has to be here: claude.ai answers /api/organizations/<id>/usage for a Free account
- * but puts nothing in it. The figures exist only in the chat stream — each reply carries a
- * `message_limit` event with a `windows` map — so the only way to read them is to watch a
+ * but puts nothing in it. The figures exist only in the chat stream, each reply carries a
+ * `message_limit` event with a `windows` map, so the only way to read them is to watch a
  * reply arrive. No request the extension can make on its own produces them.
  *
  * It wraps window.fetch and reads a *clone* of the response, so the page consumes its own
