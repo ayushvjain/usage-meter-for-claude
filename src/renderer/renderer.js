@@ -91,7 +91,7 @@
     track.append(fill);
 
     /* A mark where an evenly spent window would have reached by now. It says nothing on its
-       own — no colour, no warning — because spending a window unevenly is a choice, not a
+       own, no colour, no warning, because spending a window unevenly is a choice, not a
        mistake. Hovering it is where the words are. */
     const even = core.evenPacePercent({ resetsAt: limit.resetsAt, kind: limit.kind });
     if (even !== null) {
@@ -114,6 +114,9 @@
   /** What the pace mark means, in words, for whoever hovers it. */
   function tickTitle(limit, even) {
     const window = limit.kind === 'session' ? 'session' : 'week';
+    // Once the window is spent, how fast it went is beside the point.
+    if (limit.percent >= 100) return `You have reached the limit for this ${window}. Nothing left until it resets.`;
+
     const lines = [`Even pace for this ${window}: ${Math.round(even)}% at this point in the window.`];
 
     /* The comparison, and no verdict with it: faster is not worse and slower is not better,
@@ -121,9 +124,9 @@
     const times = even > 0 ? limit.percent / even : null;
     if (times === null) lines.push(`You are at ${Math.round(limit.percent)}%.`);
     else if (times >= 1.1) {
-      lines.push(`You are at ${Math.round(limit.percent)}% — using it about ${times >= 10 ? Math.round(times) : Math.round(times * 10) / 10}× faster than that.`);
-    } else if (times <= 0.9) lines.push(`You are at ${Math.round(limit.percent)}% — using it more slowly than that.`);
-    else lines.push(`You are at ${Math.round(limit.percent)}% — about that speed.`);
+      lines.push(`You are at ${Math.round(limit.percent)}%, using it about ${times >= 10 ? Math.round(times) : Math.round(times * 10) / 10}× faster than that.`);
+    } else if (times <= 0.9) lines.push(`You are at ${Math.round(limit.percent)}%, using it more slowly than that.`);
+    else lines.push(`You are at ${Math.round(limit.percent)}%, about that speed.`);
 
     const headroom = core.headroomRate({ percent: limit.percent, resetsAt: limit.resetsAt });
     if (headroom !== null) {

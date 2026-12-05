@@ -201,7 +201,7 @@
    * window. Two small sums answer that.
    *
    * The tick is where the bar would be if the window were spent evenly: elapsed over total.
-   * Drawn on the bar it needs no words — fill short of the tick is slower than even, past it
+   * Drawn on the bar it needs no words, fill short of the tick is slower than even, past it
    * is faster.
    *
    * Even is not a target, though, and the code must not imply it is. Unused allowance is
