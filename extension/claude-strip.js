@@ -562,14 +562,37 @@
   }
 
   /*
-   * Re-inserting into someone else's React tree can turn into a fight: React removes the
-   * node it does not know about, this puts it back, and round it goes. A burst of
-   * re-inserts means that is happening, so the strip stops trying and floats instead.
+   * Re-inserting into someone else's React tree can turn into a fight: the page re-renders
+   * the composer, discards the node it does not know about, this puts it back, and round it
+   * goes, several times a second. It shows up as a flicker, and it is worse on a laptop
+   * screen than a large monitor: there the strip wraps to two lines, which changes the
+   * composer's height, which gives the page more to re-render.
+   *
+   * Rather than give up at the first sign of it, the strip moves further out. The closest
+   * container is the one the page rebuilds most often; its parent is rebuilt less, its
+   * grandparent less again. Each burst of re-inserts steps out one level, and only when
+   * there is nowhere left to step does the strip float free of the page's layout.
    */
-  const REINSERT_LIMIT = 12;
-  const REINSERT_WINDOW_MS = 5000;
+  const REINSERT_LIMIT = 4;
+  const REINSERT_WINDOW_MS = 3000;
   let reinserts = [];
+  let mountLevel = 0;
   let floatOnly = false;
+
+  /** The composer, then the boxes around it: where to put the strip, nearest first. */
+  function mountChain() {
+    const composer = findMountTarget();
+    if (!composer) return [];
+    const chain = [];
+    let node = composer;
+    for (let depth = 0; depth < 4 && node; depth += 1) {
+      const parent = node.parentElement;
+      if (!parent || parent === document.body || parent === document.documentElement) break;
+      chain.push(node);
+      node = parent;
+    }
+    return chain;
+  }
 
   /** Puts the strip where it belongs, in the page or floating, and says whether it moved. */
   function place() {
@@ -584,7 +607,8 @@
       if (other !== host) other.remove();
     }
 
-    const target = floatOnly ? null : findMountTarget();
+    const chain = floatOnly ? [] : mountChain();
+    const target = chain[Math.min(mountLevel, chain.length - 1)] || null;
 
     if (!target) {
       if (host.parentElement !== document.documentElement) document.documentElement.append(host);
@@ -602,6 +626,14 @@
     reinserts = reinserts.filter((at) => now - at < REINSERT_WINDOW_MS);
     reinserts.push(now);
     if (reinserts.length > REINSERT_LIMIT) {
+      reinserts = [];
+      if (mountLevel + 1 < chain.length) {
+        // Being put back this often means the page keeps throwing it out. Step outwards.
+        mountLevel += 1;
+        const outer = chain[mountLevel];
+        outer.parentElement.insertBefore(host, outer);
+        return true;
+      }
       floatOnly = true;
       document.documentElement.append(host);
       host.style.cssText = '';
