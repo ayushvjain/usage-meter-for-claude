@@ -491,7 +491,11 @@
   window.addEventListener('resize', () => {
     const strip = shadow && shadow.querySelector('.strip');
     if (strip) fit(strip);
+    anchorLoose();
   }, { passive: true });
+
+  // Only matters while floating, and then it matters on every scroll.
+  window.addEventListener('scroll', () => anchorLoose(), { passive: true, capture: true });
 
   /* ---------- Where the strip lives ---------- */
 
@@ -579,17 +583,30 @@
   let mountLevel = 0;
   let floatOnly = false;
 
-  /** The composer, then the boxes around it: where to put the strip, nearest first. */
+  /*
+   * The composer, then the box around it: where the strip can go, nearest first.
+   *
+   * Strictly bounded, because the first version of this was not: it stepped out as far as
+   * four levels, and on a page whose composer sits a few levels inside the conversation
+   * pane it ended up above the messages, scrolling away with them. A container more than a
+   * little taller than the composer is holding something else as well, so it is not a place
+   * for this, and one step out is as far as it goes.
+   */
+  const MOUNT_SLACK_PX = 160;
+  const MAX_MOUNT_LEVEL = 1;
+
   function mountChain() {
     const composer = findMountTarget();
     if (!composer) return [];
-    const chain = [];
-    let node = composer;
-    for (let depth = 0; depth < 4 && node; depth += 1) {
-      const parent = node.parentElement;
-      if (!parent || parent === document.body || parent === document.documentElement) break;
-      chain.push(node);
-      node = parent;
+    const chain = [composer];
+    const height = composer.getBoundingClientRect().height;
+    const parent = composer.parentElement;
+    if (parent && parent !== document.body && parent !== document.documentElement && parent.parentElement) {
+      /* Measured without this strip in it. Once placed there the strip is part of that
+         height, and counting itself could push the container past the bound, drop it from
+         the chain, and send the strip back to a spot the page has already rejected. */
+      const mine = host && host.parentElement === parent ? host.getBoundingClientRect().height : 0;
+      if (parent.getBoundingClientRect().height - mine <= height + MOUNT_SLACK_PX) chain.push(parent);
     }
     return chain;
   }
@@ -608,12 +625,13 @@
     }
 
     const chain = floatOnly ? [] : mountChain();
-    const target = chain[Math.min(mountLevel, chain.length - 1)] || null;
+    const target = chain[Math.min(mountLevel, MAX_MOUNT_LEVEL, chain.length - 1)] || null;
 
     if (!target) {
       if (host.parentElement !== document.documentElement) document.documentElement.append(host);
       host.style.cssText = '';
       if (strip) strip.classList.add('strip--loose');
+      anchorLoose();
       return true;
     }
 
@@ -627,7 +645,7 @@
     reinserts.push(now);
     if (reinserts.length > REINSERT_LIMIT) {
       reinserts = [];
-      if (mountLevel + 1 < chain.length) {
+      if (mountLevel + 1 < chain.length && mountLevel + 1 <= MAX_MOUNT_LEVEL) {
         // Being put back this often means the page keeps throwing it out. Step outwards.
         mountLevel += 1;
         const outer = chain[mountLevel];
@@ -638,11 +656,32 @@
       document.documentElement.append(host);
       host.style.cssText = '';
       if (strip) strip.classList.add('strip--loose');
+      anchorLoose();
       return true;
     }
 
     target.parentElement.insertBefore(host, target);
     return true;
+  }
+
+  /*
+   * Floating is the last resort, but it should not look like one: the strip is held just
+   * above the composer rather than parked at the bottom of the window, so it reads the same
+   * as when it is in the page. Out of the flow, so it covers whatever is behind it, which is
+   * the price of the page refusing to keep it.
+   */
+  function anchorLoose() {
+    const strip = shadow && shadow.querySelector('.strip');
+    if (!strip || !strip.classList.contains('strip--loose')) return;
+    const composer = findMountTarget();
+    if (!composer) return;
+    const box = composer.getBoundingClientRect();
+    const height = strip.getBoundingClientRect().height || 36;
+    const top = Math.max(8, box.top - height - 8);
+    strip.style.left = `${Math.round(Math.max(8, box.left + box.width / 2))}px`;
+    strip.style.top = `${Math.round(top)}px`;
+    strip.style.bottom = 'auto';
+    strip.style.maxWidth = `${Math.round(Math.max(240, box.width))}px`;
   }
 
   function mount() {
