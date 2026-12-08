@@ -113,6 +113,10 @@ Turn it off with **Chat size** in the gear menu.
 
 ## Settings
 
+The strip is on from the start: an install that shows nothing until you find a switch reads
+as one that does not work. Settings turns it off, and that choice is kept.
+
+
 The strip carries its own: the **gear** on it opens a short menu for what it shows, session,
 weekly, peak hours, each reset time, and the bars, which is what people reach for while
 looking at it. Changes apply at once and follow you to every claude.ai tab.

@@ -41,7 +41,10 @@ const DEFAULT_SETTINGS = Object.freeze({
   scale: 1,
   showBadge: true,
   trackFreeUsage: false, // read Free-plan usage from claude.ai itself (see claude-page.js)
-  showStrip: false, // show the figures on claude.ai itself (see claude-strip.js)
+  // On from the start: the strip is the thing this extension is for, and an install that
+  // shows nothing until you find a switch reads as one that does not work. Anyone who turns
+  // it off keeps it off, since their own setting is stored over this.
+  showStrip: true, // show the figures on claude.ai itself (see claude-strip.js)
   // What the strip shows, set from its own gear menu.
   stripSession: true,
   stripWeekly: true,
@@ -269,6 +272,22 @@ async function bumpReaderStats(patch) {
   return stats;
 }
 
+/*
+ * Runs the newly registered scripts in claude.ai tabs that are already open. Each one checks
+ * whether it has run in that page and returns if so, so a tab that somehow has them already
+ * is left alone.
+ */
+async function injectIntoOpenTabs(scripts) {
+  const tabs = await chrome.tabs.query({ url: 'https://claude.ai/*' }).catch(() => []);
+  for (const tab of tabs) {
+    for (const script of scripts) {
+      await chrome.scripting
+        .executeScript({ target: { tabId: tab.id }, files: script.js, world: script.world || 'ISOLATED' })
+        .catch(() => {}); // a tab mid-navigation, or one that has gone away
+    }
+  }
+}
+
 /** Turns the page scripts on or off to match the settings, without disturbing a live one. */
 async function syncReader() {
   const settings = await loadSettings();
@@ -314,7 +333,13 @@ async function syncReader() {
     if (changed.length) await chrome.scripting.unregisterContentScripts({ ids: changed.map((c) => c.id) });
     const live = new Set([...have].filter((id) => !changed.some((c) => c.id === id)));
     const missing = wanted.filter((script) => !live.has(script.id));
-    if (missing.length) await chrome.scripting.registerContentScripts(missing);
+    if (missing.length) {
+      await chrome.scripting.registerContentScripts(missing);
+      // Registration only reaches pages loaded from now on, so a claude.ai tab that was
+      // already open would stay bare until it was reloaded. On a fresh install that is
+      // every tab the person has.
+      await injectIntoOpenTabs(missing);
+    }
     await bumpReaderStats({ error: null });
   } catch (err) {
     // Registration failing silently is the worst outcome: the UI would wait forever for a
