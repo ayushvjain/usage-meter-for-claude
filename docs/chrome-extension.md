@@ -116,6 +116,14 @@ Turn it off with **Chat size** in the gear menu.
 The strip is on from the start: an install that shows nothing until you find a switch reads
 as one that does not work. Settings turns it off, and that choice is kept.
 
+It shows on the pages that have a chat box, `/`, `/new`, a chat, a project, and on no
+others. It sits in claude.ai's own layout beside the composer, so a page without one, the
+Artifacts gallery, Recents, Settings, has nowhere to put it: it used to float there, over a
+grid that rebuilds as it loads, which read as a flicker. A list of chats is not where you
+are watching your usage, so the strip stays away and comes back when you open a chat. The
+route is watched rather than read once, since claude.ai moves between pages without a
+reload.
+
 
 The strip carries its own: the **gear** on it opens a short menu for what it shows, session,
 weekly, peak hours, each reset time, and the bars, which is what people reach for while

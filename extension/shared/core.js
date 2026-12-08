@@ -107,6 +107,30 @@
     return `${limit.provider || CLAUDE}:${limit.key}`;
   }
 
+  /*
+   * Where the on-page strip belongs: a page with a chat box in it, and nowhere else.
+   *
+   * The strip goes into claude.ai's own layout next to the composer, so on a page that has
+   * no composer there is nothing to sit beside. Earlier it fell back to floating there,
+   * which on a list page such as Artifacts left it flickering against a grid that rebuilds
+   * as it loads, over content it had no business covering. A list of chats or a settings
+   * page is not where you are watching your usage, so the strip simply stays away.
+   *
+   * Matched on the path alone, so a query string or a hash makes no difference.
+   */
+  const CHAT_PATHS = [
+    /^\/?$/, // the new-chat page
+    /^\/new\/?$/,
+    /^\/chat\/[^/]+/,
+    /^\/project\/[^/]+/, // a project opens with its own chat box
+  ];
+
+  function isChatPath(pathname) {
+    if (typeof pathname !== 'string') return false;
+    const path = pathname.split('?')[0].split('#')[0];
+    return CHAT_PATHS.some((pattern) => pattern.test(path));
+  }
+
   const LEGACY_LABELS = {
     five_hour: 'Current session',
     seven_day: 'Weekly, all models',
@@ -829,6 +853,7 @@
     parseChatgptUsage,
     parseChatgptStatus,
     limitId,
+    isChatPath,
     WINDOW_MS,
     recordSample,
     usageRate,

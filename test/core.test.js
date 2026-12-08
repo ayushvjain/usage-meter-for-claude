@@ -842,3 +842,27 @@ test('formatLocalTime says nothing for a time that is not one', () => {
   assert.strictEqual(core.formatLocalTime(NaN), '');
   assert.strictEqual(core.formatLocalTime('whenever'), '');
 });
+
+/* ---------- Where the on-page strip is allowed ---------- */
+
+test('isChatPath accepts the pages that have a chat box', () => {
+  for (const path of ['/', '/new', '/chat/2f1c-aaaa', '/project/9fd0', '/project/9fd0/anything']) {
+    assert.equal(core.isChatPath(path), true, `${path} has a composer`);
+  }
+});
+
+test('isChatPath keeps the strip off the rest of claude.ai', () => {
+  for (const path of ['/artifacts', '/recents', '/settings/profile', '/projects', '/admin', '/new-thing']) {
+    assert.equal(core.isChatPath(path), false, `${path} has no composer`);
+  }
+});
+
+test('isChatPath ignores a query string or a hash', () => {
+  assert.equal(core.isChatPath('/chat/abc?q=1#top'), true);
+  assert.equal(core.isChatPath('/artifacts?tab=yours'), false);
+});
+
+test('isChatPath says no to anything that is not a path', () => {
+  assert.equal(core.isChatPath(undefined), false);
+  assert.equal(core.isChatPath(null), false);
+});

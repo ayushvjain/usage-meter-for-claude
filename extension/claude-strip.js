@@ -5,6 +5,9 @@
  * they are in front of you while you chat instead of a click away. Registered only while
  * "Show the usage strip on claude.ai" is on in Settings.
  *
+ * It shows on the pages that have a chat box, and on no others: see isChatPath in
+ * shared/core.js.
+ *
  * It lives in a shadow root, so claude.ai's stylesheet cannot reach into it and its own
  * styles cannot leak out. It reads nothing from the page and writes nothing to it beyond
  * its own element: the numbers come from the extension's worker, the same ones the popup
@@ -611,9 +614,46 @@
     return chain;
   }
 
+  /*
+   * claude.ai is one page: moving from a chat to Artifacts or Settings swaps the content
+   * without a reload, so the route has to be watched rather than read once. A move resets
+   * how the strip is placed, since where it had been pushed to on the page before says
+   * nothing about the page it is on now.
+   */
+  let routePath = location.pathname;
+
+  /** Takes the strip out of the page, with nothing of it left behind. */
+  function detach() {
+    hideTip();
+    closeMenu();
+    if (host && host.parentElement) host.remove();
+    mountLevel = 0;
+    floatOnly = false;
+    reinserts = [];
+  }
+
+  /** Whether this page has a chat box, and so somewhere for the strip to be. */
+  function onChatPage() {
+    const core = window.UsageCore;
+    // Without core, keep the old behaviour rather than show nothing at all.
+    return !core || core.isChatPath(location.pathname);
+  }
+
   /** Puts the strip where it belongs, in the page or floating, and says whether it moved. */
   function place() {
     if (!host || hidden) return false;
+
+    if (location.pathname !== routePath) {
+      routePath = location.pathname;
+      mountLevel = 0;
+      floatOnly = false;
+      reinserts = [];
+    }
+    if (!onChatPage()) {
+      detach();
+      return false;
+    }
+
     const strip = shadow.querySelector('.strip');
 
     /* A page that rebuilds itself by re-serialising its HTML (claude.ai does, moving between
